@@ -5,7 +5,7 @@
 # The base image is pinned by digest (the multi-arch index): a re-pushed tag cannot change what is built. A new Node version needs a new
 # digest: `docker buildx imagetools inspect node:<version>-bookworm-slim`.
 
-FROM node:24.22.3-bookworm-slim@sha256:dc26ae92c9fb15cf6b1d63e20f0944b2efe0f115b20e00be48fb23fceb061c54 AS base
+FROM node:24.23.0-bookworm-slim@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f AS base
 ENV PNPM_HOME=/pnpm CI=true
 ENV PATH=$PNPM_HOME:$PATH
 RUN npm install --global pnpm@12.11.2
@@ -35,7 +35,7 @@ COPY apps/backend apps/backend
 RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store pnpm --filter @sitehp.app/backend build \
     && pnpm --filter @sitehp.app/backend deploy --prod --prefer-offline --store-dir /pnpm/store /out/backend
 
-FROM node:24.22.3-bookworm-slim@sha256:dc26ae92c9fb15cf6b1d63e20f0944b2efe0f115b20e00be48fb23fceb061c54 AS backend
+FROM node:24.23.0-bookworm-slim@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f AS backend
 ENV NODE_ENV=production HOST=0.0.0.0 PORT=4000
 WORKDIR /app
 COPY --from=backend-build --chown=node:node /out/backend/package.json ./
@@ -61,7 +61,7 @@ COPY packages/core packages/core
 COPY apps/frontend apps/frontend
 RUN pnpm --filter @sitehp.app/frontend build
 
-FROM node:24.22.3-bookworm-slim@sha256:dc26ae92c9fb15cf6b1d63e20f0944b2efe0f115b20e00be48fb23fceb061c54 AS frontend
+FROM node:24.23.0-bookworm-slim@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f AS frontend
 ENV NODE_ENV=production HOST=0.0.0.0 PORT=3000
 WORKDIR /app
 # Nitro's output carries its own dependencies.
